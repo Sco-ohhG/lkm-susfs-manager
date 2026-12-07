@@ -18,6 +18,7 @@ SM_LIB=${SM_LIB:-$MODDIR/lib}
 . "$SM_LIB/rules/hide_modules.sh"
 . "$SM_LIB/rules/presets.sh"
 . "$SM_LIB/pidguard/pid_guard.sh"
+. "$SM_LIB/web/rollback.sh"
 
 # 七域文件固定顺序（bundle 协议）：config.ini sus_path sus_mount sus_map try_umount hide_modules pid_guard
 WB_FILES="config.ini:sus_path.txt:sus_mount.txt:sus_map.txt:try_umount.txt:hide_modules.txt:pid_guard.conf"
@@ -27,11 +28,14 @@ cmd_status() {
     printf 'kmi=%s\n' "$(kmi_select 2>/dev/null)"
     printf 'lkm_kind=%s\n' "$(if_kind)"
     printf 'bin_ok=%s\n' "$(if_bin_ok && echo 1 || echo 0)"
-    printf 'sus_path_local=%s\n' "$(grep -cv '^\(#\|[[:space:]]*$\)' "$CONFIG/sus_path.txt" 2>/dev/null)"
+    printf 'sus_path_local=%s\n' "$(grep -cvE '^(#|[[:space:]]*$)' "$CONFIG/sus_path.txt" 2>/dev/null)"
     printf 'sus_path_kernel=%s\n' "$(if_node_read susfs_path 2>/dev/null | grep -c '^path=')"
     printf 'apply_fails=%s\n' "$(st_counter apply_fails get)"
     if [ -f "$STATE/boot_guard.pending" ]; then printf 'boot_guard=pending\n'; else printf 'boot_guard=clear\n'; fi
-    [ -f "$STATE/pid_guard.status" ] && grep '^result=' "$STATE/pid_guard.status" 2>/dev/null | head -n 1 | sed 's/^/pid_guard_/'
+    if [ -f "$STATE/pid_guard.status" ]; then
+        grep '^result=' "$STATE/pid_guard.status" 2>/dev/null | head -n 1 | sed 's/^/pid_guard_/'
+    fi
+    return 0
 }
 
 # bundle：每段 "len:b64"，以 | 连接，外层 base64
@@ -41,7 +45,7 @@ wb_b64dec() { cfg_b64dec /dev/stdin; }
 cmd_get_bundle() {
     _gb_segs=""
     _gb_sep=""
-    for _gb_f in sus_path.txt sus_mount.txt sus_map.txt try_umount.txt hide_modules.txt pid_guard.conf; do
+    for _gb_f in config.ini sus_path.txt sus_mount.txt sus_map.txt try_umount.txt hide_modules.txt pid_guard.conf; do
         _gb_content=$(cat "$CONFIG/$_gb_f" 2>/dev/null)
         _gb_enc=$(printf '%s' "$_gb_content" | wb_b64enc | tr -d '\n')
         _gb_len=$(printf '%s' "$_gb_enc" | wc -c)
@@ -55,16 +59,19 @@ cmd_set_bundle() {
     _sb_data=$1
     [ -n "$_sb_data" ] || return 2
     _sb_segs=$(printf '%s' "$_sb_data" | wb_b64dec 2>/dev/null) || return 2
+    # 先清残留（I9）
+    rm -f "$STATE"/bundle.* 2>/dev/null
+    _sb_n=$(printf '%s' "$_sb_segs" | tr '|' '\n' | grep -c .)
+    [ "$_sb_n" = 7 ] || return 2
     _sb_i=0
-    echo "$_sb_segs" | tr '|' '\n' | while IFS= read -r _sb_seg; do
+    echo "$_sb_segs" | tr '|' '\n' | grep . | while IFS= read -r _sb_seg; do
         _sb_i=$((_sb_i + 1))
         _sb_len=${_sb_seg%%:*}
         _sb_enc=${_sb_seg#*:}
-        case "$_sb_len" in ''|*[!0-9]*) return 2 ;; esac
-        [ "$(printf '%s' "$_sb_enc" | wc -c)" = "$_sb_len" ] || return 2
-        printf '%s' "$_sb_enc" | wb_b64dec >"$STATE/bundle.$_sb_i" 2>/dev/null || return 2
-    done || return 2
-    # 按固定顺序写回七域（第一段为 config.ini，其后六个规则/配置文件）
+        case "$_sb_len" in ''|*[!0-9]*) exit 2 ;; esac
+        [ "$(printf '%s' "$_sb_enc" | wc -c)" = "$_sb_len" ] || exit 2
+        printf '%s' "$_sb_enc" | wb_b64dec >"$STATE/bundle.$_sb_i" 2>/dev/null || exit 2
+    done || { rm -f "$STATE"/bundle.* 2>/dev/null; return 2; }
     _sb_i=0
     for _sb_f in config.ini sus_path.txt sus_mount.txt sus_map.txt try_umount.txt hide_modules.txt pid_guard.conf; do
         _sb_i=$((_sb_i + 1))
@@ -96,5 +103,6 @@ resume_autoload) rm -f "$STATE/boot_guard.pause"; st_counter fails reset ;;
 reset_defaults) [ -f "$CONFIG/config.ini.default" ] && cp "$CONFIG/config.ini.default" "$CONFIG/config.ini" ;;
 logs) case "$2" in apply) tail -n "${3:-50}" "$STATE/apply.log" 2>/dev/null ;; load) tail -n "${3:-50}" "$MODDIR/load.log" 2>/dev/null ;; esac ;;
 pid_guard_status) cat "$STATE/pid_guard.status" 2>/dev/null ;;
+rb_ok) rb_track_ok ;;
 *) echo "unknown cmd: $1"; exit 2 ;;
 esac

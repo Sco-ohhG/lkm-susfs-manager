@@ -8,7 +8,7 @@ MODDIR=/data/adb/modules/susfs_manager
 . "$MODDIR/lib/core/log.sh"
 command -v ksud >/dev/null 2>&1 && exit 0
 AUTOLOAD=1 /system/bin/sh "$MODDIR/apply.sh"; rc=$?
-case "$rc" in 0|1) bg_clear ;; esac
+case "$rc" in 0|1|5) bg_clear ;; esac
 # LKM 掉线看护：watchdog_minutes=0 关闭
 . "$MODDIR/lib/core/cfg.sh"
 cfg_file "$CONFIG/config.ini"
@@ -19,7 +19,8 @@ if [ "$WD" -gt 0 ]; then
         while :; do
             sleep $((WD * 60)) 2>/dev/null || exit 0
             if [ ! -d /sys/module/susfs_guard_lkm ] && [ ! -e /proc/susfs_path ]; then
-                AUTOLOAD=1 /system/bin/sh "$MODDIR/apply.sh" >/dev/null 2>&1
+                /system/bin/sh "$MODDIR/load.sh" >/dev/null 2>&1
+                /system/bin/sh "$MODDIR/apply.sh" >/dev/null 2>&1
             fi
         done
     ) &

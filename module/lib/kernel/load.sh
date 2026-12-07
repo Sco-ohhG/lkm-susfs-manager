@@ -25,12 +25,21 @@ load_symbols_check() {
 }
 
 load_lkm() {
+    # force_kmi 配置键 → FORCE_KMI（cfg.sh 已 source）
+    if [ -z "${FORCE_KMI:-}" ] && [ -n "${CFG_FILE:-}" ]; then
+        _ll_fk=$(cfg_get force_kmi "")
+        [ -n "$_ll_fk" ] && FORCE_KMI=$_ll_fk
+    fi
     _ll_kmi=${1:-$(kmi_select)}
     if [ -z "$_ll_kmi" ]; then echo "kmi select failed"; return 3; fi
     _ll_ko=$(kmi_ko_of "$_ll_kmi")
     if [ ! -f "$_ll_ko" ]; then echo "ko missing: $_ll_ko"; return 3; fi
     load_symbols_check "$_ll_kmi" || { echo "symbol check failed"; return 4; }
-    _ll_out=$(timeout "$LOAD_TIMEOUT" "$LOAD_INSMOD" "$_ll_ko" expose_proc=1 2>&1); _ll_rc=$?
+    if command -v timeout >/dev/null 2>&1; then
+        _ll_out=$(timeout "$LOAD_TIMEOUT" "$LOAD_INSMOD" "$_ll_ko" expose_proc=1 2>&1); _ll_rc=$?
+    else
+        _ll_out=$("$LOAD_INSMOD" "$_ll_ko" expose_proc=1 2>&1); _ll_rc=$?
+    fi
     if [ "$_ll_rc" = 0 ]; then printf '%s' "$_ll_kmi"; return 0; fi
     # 兜底：ksud（内核侧符号解析）
     if command -v ksud >/dev/null 2>&1; then

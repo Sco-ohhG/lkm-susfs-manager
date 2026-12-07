@@ -1,0 +1,2 @@
+assert_eq "$(printf '%s' "$plain" | . \n. |' '\n' | wc -l)" "7" "bundle has 7 segments"
+first_seg=$(printf '%s' "$plain" | . \n. |' '\n' | head -n 1)

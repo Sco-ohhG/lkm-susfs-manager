@@ -9,7 +9,7 @@ rd_sus_mount_push() {
 
 rd_sus_mount_confirm() {
     if [ -e "$(if_root)/proc/susfs_hide_mounts" ]; then
-        if_node_read susfs_hide_mounts | grep -qF "$1" && return 0
+        if_node_read susfs_hide_mounts | awk -v p="$1" '$1==p{f=1} END{exit !f}' && return 0
     fi
     if_cli show sus_mount 2>/dev/null | grep -qF "$1"
 }

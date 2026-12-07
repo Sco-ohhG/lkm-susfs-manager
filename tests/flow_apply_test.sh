@@ -24,7 +24,7 @@ export MODDIR="$T" SM_LIB="$ROOT/module/lib"
 export IF_FAKE_ROOT="$T/procroot" IF_BIN_OVERRIDE="$T/bin/ksu_susfs_good"
 printf '6.6.75-android15-8' >"$T/rel"; export KMI_RELEASE_FILE="$T/rel"
 sh "$ROOT/module/apply.sh" >"$T/out" 2>&1; rc=$?
-assert_eq "$rc" "1" "partial failure -> rc 1"
+assert_eq "$rc" "5" "partial failure -> rc 5"
 assert_contains "$(cat "$T/out")" "FAIL 1" "fail counted"
 assert_file "$T/state/ledger/sus_path.txt"
 assert_file "$T/state/ledger/hide_modules.txt"

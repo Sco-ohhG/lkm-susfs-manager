@@ -11,7 +11,7 @@ AUTOLOAD=1 /system/bin/sh "$MODDIR/apply.sh"
 rc=$?
 case "$rc" in
 0) bg_clear ;;
-1) bg_clear ;;
+1|5) bg_clear ;;
 3) log_line "$MODDIR/state/apply.log" "apply skipped (rc=3)，保留守卫" ;;
 esac
 exit "$rc"

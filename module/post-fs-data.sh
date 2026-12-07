@@ -5,7 +5,11 @@
 MODDIR=/data/adb/modules/susfs_manager
 . "$MODDIR/lib/core/env.sh"
 . "$MODDIR/lib/core/state.sh"
+. "$MODDIR/lib/core/cfg.sh"
 . "$MODDIR/lib/web/rollback.sh"
+
+cfg_file "$CONFIG/config.ini"
+[ "$(cfg_get auto_load 1)" = 1 ] || exit 0
 
 rb_maybe_rollback
 

@@ -15,7 +15,18 @@ sh "$ROOT/module/lib/web/ctl.sh" status >"$T/st"
 assert_contains "$(cat "$T/st")" "kmi=android15-6.6" "status reports kmi"
 assert_contains "$(cat "$T/st")" "sus_path_local=1" "local rule count"
 sh "$ROOT/module/lib/web/ctl.sh" get_bundle >"$T/b1"
+# 7 段：config.ini + 六域；首段解码即 config.ini 内容
+printf 'eHl6\n' | base64 >/dev/null  # noop
+plain=$(printf '%s' "$(cat "$T/b1")" | base64 -d)
+assert_eq "$(printf '%s' "$plain" | tr '|' '\n' | grep -c .)" "7" "bundle has 7 segments"
+first_seg=$(printf '%s' "$plain" | tr '|' '\n' | head -n 1)
+first_b64=${first_seg#*:}
+assert_contains "$(printf '%s' "$first_b64" | base64 -d)" "auto_load=1" "first segment is config.ini"
 sh "$ROOT/module/lib/web/ctl.sh" set_bundle "$(cat "$T/b1")"
+assert_contains "$(cat "$T/config/config.ini")" "auto_load=1" "config.ini written back"
+assert_contains "$(cat "$T/config/sus_path.txt")" "/data/adb/x" "sus_path written back"
 sh "$ROOT/module/lib/web/ctl.sh" get_bundle >"$T/b2"
 assert_eq "$(cat "$T/b1")" "$(cat "$T/b2")" "bundle roundtrip stable"
+rc=0; sh "$ROOT/module/lib/web/ctl.sh" set_bundle "AAAA|BBBB" >/dev/null 2>&1 || rc=$?
+assert_eq "$rc" "2" "wrong segment count rejected"
 rm -rf "$T"; finish

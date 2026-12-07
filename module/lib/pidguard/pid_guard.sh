@@ -33,14 +33,28 @@ pg_conf_hash() {
 
 pg_ko_of() {
     _pg_rel=$(kmi_real_release)
-    _pg_minor=$(printf '%s' "$_pg_rel" | cut -d. -f2)
-    printf '%s/lib/ko/pid_guard/%s/generic_pid_guard.ko' "$MODDIR" "$_pg_minor"
+    # 目录按 major.minor 命名（6.6/6.12/…），与 kmi.sh 同法提取
+    _pg_mm=$(printf '%s' "$_pg_rel" | cut -d- -f1 | cut -d. -f1,2)
+    printf '%s/lib/ko/pid_guard/%s/generic_pid_guard.ko' "$MODDIR" "$_pg_mm"
+}
+
+pg_rmmod() {
+    command -v ksud >/dev/null 2>&1 && ksud rmmod generic_pid_guard >/dev/null 2>&1
+    command -v rmmod >/dev/null 2>&1 && rmmod generic_pid_guard >/dev/null 2>&1
+    return 0
+}
+
+# 装载：ksud 优先（参数由内核侧解析），回退系统 insmod
+pg_load() {
+    _pgl_ko=$1; shift
+    if command -v ksud >/dev/null 2>&1 && ksud insmod "$_pgl_ko" "$@"; then return 0; fi
+    command -v insmod >/dev/null 2>&1 && insmod "$_pgl_ko" "$@"
 }
 
 pg_apply() {
     pg_conf_validate || return 2
     if [ "$(pg_conf_get enabled 0)" != 1 ]; then
-        command -v ksud >/dev/null 2>&1 && ksud rmmod generic_pid_guard >/dev/null 2>&1
+        pg_rmmod
         rm -f "$STATE/pid_guard.hash" "$STATE/pid_guard.status"
         return 0
     fi
@@ -50,9 +64,8 @@ pg_apply() {
     if [ "$_pg_h" = "$(cat "$STATE/pid_guard.hash" 2>/dev/null)" ] && [ -f "$STATE/pid_guard.status" ]; then
         return 0
     fi
-    command -v ksud >/dev/null 2>&1 && ksud rmmod generic_pid_guard >/dev/null 2>&1
-    if command -v ksud >/dev/null 2>&1 && ksud insmod "$_pg_ko" \
-        "uids=$(pg_conf_get target_uids)" "comms=$(pg_conf_get target_comms)" \
+    pg_rmmod
+    if pg_load "$_pg_ko" "uids=$(pg_conf_get target_uids)" "comms=$(pg_conf_get target_comms)" \
         >"$STATE/pid_guard.status" 2>&1; then
         printf 'result=loaded\nkmi=%s\nhash=%s\n' "$(kmi_real_release)" "$_pg_h" >>"$STATE/pid_guard.status"
         printf '%s' "$_pg_h" >"$STATE/pid_guard.hash"

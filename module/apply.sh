@@ -85,7 +85,7 @@ done
 st_counter apply_fails reset
 if [ "$_fails_total" -gt 0 ]; then
     st_counter apply_fails incr
-    APPLY_RC=1
+    APPLY_RC=5
 fi
 sm_lock release
 printf 'OK: apply 完成（FAIL %d）\n' "$_fails_total"

@@ -9,7 +9,8 @@ rd_sus_path_push() {
 }
 
 rd_sus_path_confirm() {
-    if_node_read susfs_path | grep -qF "path=$1"
+    # 字段级精确匹配，避免 grep -F 子串假阳性（/data/adb 命中 /data/adb/magisk）
+    if_node_read susfs_path | awk -v p="path=$1" '$1==p{f=1} END{exit !f}'
 }
 
 rd_sus_path_delete() { if_node_write susfs_path "del $1"; }

@@ -58,7 +58,8 @@ cfg_b64enc() {
     else return 1; fi
 }
 cfg_b64dec() {
-    if echo x | base64 -d >/dev/null 2>&1; then base64 -d "$1"
+    # 探测必须用合法 base64 输入（非法输入在任何实现下都失败）
+    if printf 'eA==\n' | base64 -d >/dev/null 2>&1; then base64 -d "$1"
     elif command -v openssl >/dev/null 2>&1; then openssl base64 -d <"$1" 2>/dev/null
     else return 1; fi
 }

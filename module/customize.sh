@@ -17,4 +17,8 @@ for f in sus_path sus_mount sus_map try_umount hide_modules; do
         fi
     done
 done
+# 备份旧版 WebUI，供运行期自动回滚（rollback.sh）
+if [ -d "$MODDIR/webroot" ] && [ ! -d "$MODDIR/webroot.prev" ]; then
+    cp -a "$MODDIR/webroot" "$MODDIR/webroot.prev"
+fi
 ui_print "SUSFS Manager 安装完成，重启后生效"

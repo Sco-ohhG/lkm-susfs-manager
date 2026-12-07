@@ -74,7 +74,8 @@ async function saveBundle() {
     await ctl(`set_bundle ${outer}`);
     await ctl('apply');
     toast('已保存并应用');
-    renderStatus();
+    ctl('rb_ok').catch(() => {});
+renderStatus();
   } catch (e) { toast(`失败：${e.message}`, true); }
 }
 
