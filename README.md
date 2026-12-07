@@ -26,6 +26,13 @@ post-fs-data 加载 LKM → boot-completed（Magisk 走 service）应用规则 �
 - 已装上游 `susfs_guard_lkm` 加载器模块时，本模块自动让位、只管规则
 - 从 DawnyFY/lkm-susfs-manager (allinone) 升级时自动迁移五类规则文件
 
+## 当前版本边界（v1.0.0 未实现，规划中）
+
+- fork 版 LKM 优先加载与回退（当前只载官方 v2.4.0 .ko）
+- pstore/dmesg 崩溃捕获自动暂停
+- WebUI 内 PID Guard 配置编辑页、日志一键导出、replace_rules 选择
+- 双计数核对当前仅覆盖 sus_path 域
+
 ## 许可
 
 模块脚本 GPL-3.0-only。捆绑二进制：LKM 与 susfs_insmod 为 GPL-2.0（inforcqb），ksu_susfs_good 为 AGPL-3.0（sidex15 & simonpunk）。详见 NOTICE 与 provenance.json。
