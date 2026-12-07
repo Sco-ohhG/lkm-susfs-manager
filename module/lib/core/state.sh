@@ -30,10 +30,21 @@ st_ledger_clear() { : >"$(st_ledger_file "$1")" 2>/dev/null; }
 st_counter() {
     _sc_f=$STATE/cnt_$1
     case "$2" in
-    get) cat "$_sc_f" 2>/dev/null || printf 0 ;;
+    get)
+        _sc_v=$(cat "$_sc_f" 2>/dev/null)
+        [ -n "$_sc_v" ] || _sc_v=0
+        printf '%s' "$_sc_v" ;;
     incr) _sc_v=$(st_counter "$1" get); printf '%s\n' "$((_sc_v + 1))" >"$_sc_f" ;;
     reset) printf '0\n' >"$_sc_f" ;;
     esac
+}
+
+# 压缩账本：只保留当前 boot 的行（防无限增长）
+st_ledger_compact() {
+    _slc_f=$(st_ledger_file "$1")
+    [ -f "$_slc_f" ] || return 0
+    _slc_b=$(st_boot_id)
+    grep "^$_slc_b " "$_slc_f" 2>/dev/null >"$_slc_f.tmp" && mv "$_slc_f.tmp" "$_slc_f" || rm -f "$_slc_f"
 }
 
 bg_mark() { st_boot_id >"$STATE/boot_guard.pending" 2>/dev/null; }

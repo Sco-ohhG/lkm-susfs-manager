@@ -28,6 +28,11 @@ assert_eq "$rc" "5" "partial failure -> rc 5"
 assert_contains "$(cat "$T/out")" "FAIL 1" "fail counted"
 assert_file "$T/state/ledger/sus_path.txt"
 assert_file "$T/state/ledger/hide_modules.txt"
+# glob 防护：字面 /* 不得被展开成多条路径
+printf '/*\n' >"$T/config/glob.txt" 2>/dev/null || true
+out=$(sh "$ROOT/module/apply.sh" 2>&1 || true)
+assert_contains "$out" "OK: apply 完成" "apply completes with glob entry present"
+rm -f "$T/config/glob.txt"
 # 全成功场景
 rm "$T/config/sus_mount.txt"
 sh "$ROOT/module/apply.sh" >"$T/out2" 2>&1; rc=$?

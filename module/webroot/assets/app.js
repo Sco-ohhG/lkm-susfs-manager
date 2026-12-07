@@ -42,9 +42,14 @@ async function loadEditors() {
   // bundle 为外层 base64，需经 shell 解码
   const plain = await ksuExec(`sh ${MODDIR}/lib/web/ctl.sh get_bundle | base64 -d`);
   const segs = plain.trim().split('|').map((s) => {
-    const [len, b64] = [s.slice(0, s.indexOf(':')), s.slice(s.indexOf(':') + 1)];
-    return decodeURIComponent(escape(atob(b64.slice(0, Number(len)))));
+    const i = s.indexOf(':');
+    const len = Number(s.slice(0, i));
+    if (!Number.isFinite(len) || len < 0) throw new Error('bundle 段格式错误');
+    const b64 = s.slice(i + 1);
+    if (b64.length !== len) throw new Error(`bundle 段长度不匹配（声明 ${len}，实际 ${b64.length}）`);
+    return decodeURIComponent(escape(atob(b64.slice(0, len))));
   });
+  if (segs.length !== 7) throw new Error(`bundle 段数异常（期望 7，实际 ${segs.length}）`);
   // 段序：config.ini sus_path sus_mount sus_map try_umount hide_modules pid_guard
   const cfgKv = Object.fromEntries(segs[0].split('\n').filter((l) => l.includes('=') && !l.startsWith('#'))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
@@ -99,7 +104,12 @@ $('btn-doctor').addEventListener('click', () => ctl('doctor').then((o) => { $('l
 document.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => showLog(b.dataset.log)));
 $('btn-preset').addEventListener('click', async () => {
   const sel = $('preset-sel');
-  if (sel.value) { $(`e-${sel.value}`).value = await ctl('preset_paths'); }
+  if (!sel.value) return;
+  const ta = $(`e-${sel.value}`);
+  const preset = await ctl('preset_paths');
+  const cur = ta.value.split('\n').filter((x) => x.trim());
+  const add = preset.split('\n').filter((x) => x.trim() && !cur.includes(x));
+  ta.value = cur.concat(add).join('\n');
 });
 // 预设下拉填充
 ctl('preset_paths').catch(() => '').then((p) => {

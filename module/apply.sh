@@ -22,6 +22,7 @@ SM_LIB=${SM_LIB:-$MODDIR/lib}
 . "$SM_LIB/pidguard/pid_guard.sh"
 
 APPLY_LOG=$STATE/apply.log
+set -f   # 规则条目按字面处理，防止 /* 之类被 shell 展开
 APPLY_RC=0
 
 sm_busy_wait || { echo "[!] apply 忙，跳过"; exit 3; }
@@ -87,6 +88,7 @@ if [ "$_fails_total" -gt 0 ]; then
     st_counter apply_fails incr
     APPLY_RC=5
 fi
+for _ld in sus_path sus_mount sus_map try_umount hide_modules; do st_ledger_compact "$_ld"; done
 sm_lock release
 printf 'OK: apply 完成（FAIL %d）\n' "$_fails_total"
 exit $APPLY_RC

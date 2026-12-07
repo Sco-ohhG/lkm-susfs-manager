@@ -28,4 +28,10 @@ printf '%s\n' "stale-boot" >"$T/state/boot_guard.pending"
 assert_eq "$(bg_should_pause; echo $?)" "1" "3 fails -> pause"
 st_counter fails reset
 assert_eq "$(st_counter fails get)" "0" "counter reset"
+: >"$T/state/cnt_empty"; assert_eq "$(st_counter empty get)" "0" "empty counter file -> 0"
+# 账本压缩：只保留当前 boot 行
+st_ledger_add path "/data/adb/keep"
+printf '%s %s\n' "old-boot" "/data/adb/stale" >>"$T/state/ledger/path.txt"
+st_ledger_compact path
+assert_eq "$(wc -l <"$T/state/ledger/path.txt" | tr -d ' ')" "1" "compact keeps current boot only"
 rm -rf "$T"; finish
