@@ -31,24 +31,24 @@ cfg_set() {
 
 cfg_validate() {
     [ -n "$CFG_FILE" ] || CFG_FILE=$CONFIG/config.ini
-    _cv_err=0
-    _cv_err=$STATE/cfg_errors
-    : >"$_cv_err" 2>/dev/null
+    _cv_rc=0
+    _cv_errf=$STATE/cfg_errors
+    : >"$_cv_errf" 2>/dev/null
     _cv_check_int() {
         _cv_v=$(cfg_get "$1" "$2")
-        case "$_cv_v" in ''|*[!0-9]*) printf '%s must be int, got [%s]\n' "$1" "$_cv_v" >>"$_cv_err"; return 1 ;; esac
+        case "$_cv_v" in ''|*[!0-9]*) printf '%s must be int, got [%s]\n' "$1" "$_cv_v" >>"$_cv_errf"; return 1 ;; esac
     }
-    _cv_check_int auto_load 1 || _cv_err=1
-    _cv_check_int watchdog_minutes 0 || _cv_err=1
-    _cv_check_int replace_rules 0 || _cv_err=1
-    _cv_check_int hide_sus_mnts 1 || _cv_err=1
-    _cv_check_int avc_spoof 0 || _cv_err=1
-    _cv_check_int spoof_uname 0 || _cv_err=1
+    _cv_check_int auto_load 1 || _cv_rc=1
+    _cv_check_int watchdog_minutes 0 || _cv_rc=1
+    _cv_check_int replace_rules 0 || _cv_rc=1
+    _cv_check_int hide_sus_mnts 1 || _cv_rc=1
+    _cv_check_int avc_spoof 0 || _cv_rc=1
+    _cv_check_int spoof_uname 0 || _cv_rc=1
     _fk=$(cfg_get force_kmi "")
     if [ -n "$_fk" ]; then
-        case "$_fk" in *[!A-Za-z0-9._-]*) printf 'force_kmi invalid: %s\n' "$_fk" >>"$_cv_err"; _cv_err=1 ;; esac
+        case "$_fk" in *[!A-Za-z0-9._-]*) printf 'force_kmi invalid: %s\n' "$_fk" >>"$_cv_errf"; _cv_rc=1 ;; esac
     fi
-    return $_cv_err
+    return $_cv_rc
 }
 
 # base64 回退链（设备端 toybox/base64/openssl）
