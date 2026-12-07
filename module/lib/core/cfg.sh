@@ -8,8 +8,9 @@ cfg_file() { CFG_FILE=${1:-$CONFIG/config.ini}; }
 cfg_get() {
     _cg_key=$1; _cg_def=${2:-}
     [ -n "$CFG_FILE" ] || CFG_FILE=$CONFIG/config.ini
-    _cg_v=$(sed -n "s/^[[:space:]]*${_cg_key}=\([^#]*\)\(#.*\)\{0,1\}[[:space:]]*\$/\1/p" "$CFG_FILE" 2>/dev/null \
-        | head -n 1 | sed 's/[[:space:]]*$//')
+    # 设备端 toybox sed 对 BRE 组量词（\{0,1\}）兼容性差，统一用 grep+cut 原语
+    _cg_v=$(grep -E "^${_cg_key}=" "$CFG_FILE" 2>/dev/null | head -n 1 \
+        | cut -d= -f2- | sed 's/[[:space:]]*#.*$//;s/[[:space:]]*$//;s/\r$//')
     case "$_cg_v" in
     '') printf '%s' "$_cg_def" ;;
     *) printf '%s' "$_cg_v" ;;

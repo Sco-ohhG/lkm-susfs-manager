@@ -4,8 +4,8 @@
 PG_CONF=$CONFIG/pid_guard.conf
 
 pg_conf_get() {
-    sed -n "s/^[[:space:]]*$1=\([^#]*\)\(#.*\)\{0,1\}[[:space:]]*\$/\1/p" "$PG_CONF" 2>/dev/null \
-        | head -n 1 | sed 's/[[:space:]]*$//'
+    grep -E "^$1=" "$PG_CONF" 2>/dev/null | head -n 1 \
+        | cut -d= -f2- | sed 's/[[:space:]]*#.*$//;s/[[:space:]]*$//;s/\r$//'
 }
 
 pg_conf_validate() {
