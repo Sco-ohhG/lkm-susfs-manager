@@ -1,0 +1,6 @@
+SUSFS Manager — SPDX: GPL-3.0-only
+包含二进制:
+- lib/ko/susfs_guard_lkm-*.ko: Copyright inforcqb, GPL-2.0-only (github.com/inforcqb/susfs4ksu-for-lkm, v2.4.0-r7)
+- bin/susfs_insmod: 同上来源
+- bin/ksu_susfs_good: Copyright sidex15 & simonpunk, AGPL-3.0-only (susfs4ksu 用户态工具)
+参考实现: DawnyFY/lkm-susfs-manager (GPL-3.0), SUSFS_UI v4.4.5 (思路参考)
