@@ -1,6 +1,6 @@
 id=susfs_manager
 name=SUSFS Manager
-version=1.0.1
-versionCode=101
+version=1.0.2
+versionCode=102
 author=Sco-ohhG
 description=SUSFS Guard LKM 全自载管理器：8 KMI 自动匹配、五类规则原子下发、伪装套件、PID Guard 与 WebUI

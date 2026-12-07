@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "versionCode": 101,
-  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.1/susfs_manager-v1.0.1.zip",
-  "changelog": "修复：规则条目禁 glob 展开、账本自动压缩、计数器空文件防御、WebUI bundle 段校验、预设改为追加"
+  "version": "1.0.2",
+  "versionCode": 102,
+  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.2/susfs_manager-v1.0.2.zip",
+  "changelog": "修复 WebUI 打开报 Java exception：ksu.exec 改为与实战验证一致的回调协议（全局回调名 + options JSON），兼容 Promise 式管理器，新增协议回归测试"
 }

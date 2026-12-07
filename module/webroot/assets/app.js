@@ -4,14 +4,52 @@
 const MODDIR = '/data/adb/modules/susfs_manager';
 const RULES = ['sus_path', 'sus_mount', 'sus_map', 'try_umount', 'hide_modules'];
 
-function ksuExec(cmd, timeout = 90) {
+let _cbSeq = 0;
+// 双协议封装：
+// A) SukiSU/KernelSU 系回调式：exec(cmd, optionsJson, 全局回调名)，回调 (code, stdout, stderr)。
+//    回调必须按全局名传字符串——传函数对象会让 Java 桥抛
+//    "Java exception was raised during method invocation"。
+// B) Promise 式：await ksu.exec(cmd) → string 或 {errno, stdout, stderr}。
+function ksuExec(cmd, timeoutSec = 90) {
   return new Promise((resolve, reject) => {
-    if (typeof ksu !== 'undefined' && ksu.exec) {
-      const cb = (rc, out, err) => rc === 0 ? resolve(out) : reject(new Error(err || out || `rc=${rc}`));
-      ksu.exec(cmd, String(timeout), cb);
-    } else {
+    if (typeof ksu === 'undefined' || typeof ksu.exec !== 'function') {
       reject(new Error('KernelSU exec 不可用：请用支持 WebUI 的 root 管理器打开'));
+      return;
     }
+    // 单次调用双协议：exec(cmd, '{}', 全局回调名)
+    const name = 'susfs_cb_' + Date.now() + '_' + (_cbSeq++);
+    let done = false;
+    const finish = (fn, val) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { delete window[name]; } catch (_) {}
+      fn(val);
+    };
+    const timer = setTimeout(() => finish(reject, new Error(`命令超时（${timeoutSec} 秒）`)), timeoutSec * 1000);
+    window[name] = (code, out, err) => {
+      if (Number(code) === 0) finish(resolve, String(out ?? ''));
+      else finish(reject, new Error(String(err || out || `rc=${code}`)));
+    };
+    let r;
+    try {
+      r = ksu.exec(cmd, '{}', name);
+    } catch (_) {
+      // 三参不被该管理器接受：降级单参 Promise 式
+      try { r = ksu.exec(cmd); } catch (e2) {
+        finish(reject, new Error('exec 调用失败：' + ((e2 && e2.message) || e2)));
+        return;
+      }
+    }
+    if (r && typeof r.then === 'function') {
+      r.then((res) => {
+        if (res && typeof res === 'object' && 'errno' in res) {
+          if (Number(res.errno) === 0) finish(resolve, String(res.stdout ?? ''));
+          else finish(reject, new Error(String(res.stderr || res.stdout || `rc=${res.errno}`)));
+        } else finish(resolve, String(res ?? ''));
+      }, (e) => finish(reject, new Error(String((e && e.message) || e))));
+    }
+    // r 为 undefined：回调协议已在途，由 window[name] 收尾
   });
 }
 const ctl = (sub) => ksuExec(`sh ${MODDIR}/lib/web/ctl.sh ${sub}`);
