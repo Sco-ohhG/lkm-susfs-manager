@@ -39,12 +39,11 @@ async function renderStatus() {
 }
 
 async function loadEditors() {
-  const bundle = await ctl('get_bundle');
-  // bundle 为外层 base64，需经 shell 解码：请 ctl 提供已解码视图
+  // bundle 为外层 base64，需经 shell 解码
   const plain = await ksuExec(`sh ${MODDIR}/lib/web/ctl.sh get_bundle | base64 -d`);
   const segs = plain.trim().split('|').map((s) => {
     const [len, b64] = [s.slice(0, s.indexOf(':')), s.slice(s.indexOf(':') + 1)];
-    return atob(b64.slice(0, Number(len)));
+    return decodeURIComponent(escape(atob(b64.slice(0, Number(len)))));
   });
   // 段序：config.ini sus_path sus_mount sus_map try_umount hide_modules pid_guard
   const cfgKv = Object.fromEntries(segs[0].split('\n').filter((l) => l.includes('=') && !l.startsWith('#'))
@@ -58,7 +57,8 @@ async function loadEditors() {
 
 async function saveBundle() {
   try {
-    const enc = (s) => btoa(s);
+    const enc = (s) => btoa(unescape(encodeURIComponent(s)));
+    const segsDec = (b) => decodeURIComponent(escape(atob(b)));
     const cfgNow = await ksuExec(`cat ${MODDIR}/config/config.ini`);
     const cfg = cfgNow.split('\n').map((l) => {
       const k = l.split('=')[0];
@@ -70,7 +70,7 @@ async function saveBundle() {
     }).join('\n');
     const segs = [cfg, ...RULES.map((r) => $(`e-${r}`).value), ''];
     const inner = segs.map((s) => { const b = enc(s); return `${b.length}:${b}`; }).join('|');
-    const outer = btoa(inner);
+    const outer = enc(inner);
     await ctl(`set_bundle ${outer}`);
     await ctl('apply');
     toast('已保存并应用');
