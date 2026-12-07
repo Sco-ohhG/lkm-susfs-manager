@@ -26,4 +26,10 @@ PATH="$T/stub:$PATH" pg_apply >/dev/null 2>&1
 assert_contains "$(cat "$T/state/pid_guard.status")" "loaded" "insmod fallback loads"
 printf 'enabled=0\ntarget_uids=\ntarget_comms=\n' >"$T/config/pid_guard.conf"
 assert_ok "$(pg_apply; echo $?)" "disabled -> clean no-op"
+# 校验失败必须写 status（回归：设备上 conf 被污染时 status 不存在无法诊断）
+printf 'enabled=garbage\n' >"$T/config/pid_guard.conf"
+rm -f "$T/state/pid_guard.status"
+pg_apply >/dev/null 2>&1 || true
+assert_file "$T/state/pid_guard.status"
+assert_contains "$(cat "$T/state/pid_guard.status")" "result=invalid_conf" "invalid conf writes status"
 rm -rf "$T"; finish

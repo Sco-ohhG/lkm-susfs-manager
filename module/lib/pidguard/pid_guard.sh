@@ -52,7 +52,14 @@ pg_load() {
 }
 
 pg_apply() {
-    pg_conf_validate || return 2
+    if ! pg_conf_validate; then
+        # 校验失败也要留档（诊断 conf 污染）
+        {
+            printf 'result=invalid_conf\n'
+            cat "$STATE/pg_errors" 2>/dev/null
+        } >"$STATE/pid_guard.status"
+        return 2
+    fi
     if [ "$(pg_conf_get enabled 0)" != 1 ]; then
         pg_rmmod
         rm -f "$STATE/pid_guard.hash" "$STATE/pid_guard.status"

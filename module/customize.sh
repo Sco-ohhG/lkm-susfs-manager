@@ -20,6 +20,11 @@ done
 # 官方热安装：装完立即加载+应用，免重启（ksud .ksu_hot_install）
 MODULE_HOT_INSTALL_REQUEST=true
 MODULE_HOT_RUN_SCRIPT="$MODDIR/hot-install.sh"
+# 安装器解压不保证保留执行位，显式归一并提权（参照 allinone）
+set_perm_recursive "$MODDIR" 0 0 0755 0644
+set_perm "$MODPATH/bin/susfs_insmod" 0 0 0755
+set_perm "$MODPATH/bin/ksu_susfs_good" 0 0 0755
+chmod 700 "$MODDIR/state" 2>/dev/null
 # 备份旧版 WebUI，供运行期自动回滚（rollback.sh）
 if [ -d "$MODDIR/webroot" ] && [ ! -d "$MODDIR/webroot.prev" ]; then
     cp -a "$MODDIR/webroot" "$MODDIR/webroot.prev"
