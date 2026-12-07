@@ -3,6 +3,9 @@
 # 手动加载+应用+摘要。
 # shellcheck shell=sh disable=SC1091
 MODDIR=/data/adb/modules/susfs_manager
+SM_LIB="$MODDIR/lib"
+. "$SM_LIB/core/env.sh"
+sm_init
 echo "==== SUSFS Manager ===="
 sh "$MODDIR/load.sh" manual; load_rc=$?
 AUTOLOAD=0 /system/bin/sh "$MODDIR/apply.sh"; rc=$?

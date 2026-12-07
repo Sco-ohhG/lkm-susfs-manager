@@ -5,6 +5,7 @@
 MODDIR=${MODDIR:-/data/adb/modules/susfs_manager}
 SM_LIB=${SM_LIB:-$MODDIR/lib}
 . "$SM_LIB/core/env.sh"
+sm_init "$MODDIR"
 . "$SM_LIB/core/log.sh"
 . "$SM_LIB/core/state.sh"
 . "$SM_LIB/core/cfg.sh"

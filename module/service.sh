@@ -5,6 +5,7 @@
 MODDIR=/data/adb/modules/susfs_manager
 . "$MODDIR/lib/core/env.sh"
 . "$MODDIR/lib/core/state.sh"
+sm_init
 . "$MODDIR/lib/core/log.sh"
 command -v ksud >/dev/null 2>&1 && exit 0
 AUTOLOAD=1 /system/bin/sh "$MODDIR/apply.sh"; rc=$?

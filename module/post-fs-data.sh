@@ -6,6 +6,7 @@ MODDIR=/data/adb/modules/susfs_manager
 . "$MODDIR/lib/core/env.sh"
 . "$MODDIR/lib/core/state.sh"
 . "$MODDIR/lib/core/cfg.sh"
+sm_init
 . "$MODDIR/lib/web/rollback.sh"
 
 cfg_file "$CONFIG/config.ini"
