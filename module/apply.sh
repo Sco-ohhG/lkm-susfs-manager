@@ -59,6 +59,8 @@ _apply_domain() {
     [ -f "$_ad_f" ] || return 0
     _ad_entries=$(grep -v '^#' "$_ad_f" 2>/dev/null | grep -v '^[[:space:]]*$' | tr -d '\r')
     [ -n "$_ad_entries" ] || return 0
+    # 按空白分词喂引擎，set -f 已禁 glob
+    # shellcheck disable=SC2086
     _ad_res=$(re_apply "$1" $_ad_entries)
     _ad_fail=$(printf '%s' "$_ad_res" | sed -n 's/.*FAIL \([0-9]*\).*/\1/p')
     [ -n "$_ad_fail" ] && _fails_total=$((_fails_total + _ad_fail))

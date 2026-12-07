@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # KSU 安装脚本：ABI 校验、旧模块配置迁移。
 # shellcheck shell=sh
+# SKIPUNZIP 由安装器读取（禁用会跳过默认解压）
+# SKIPUNZIP 由安装器读取
+# shellcheck disable=SC2034
 SKIPUNZIP=0
 abi=$(getprop ro.product.cpu.abi 2>/dev/null)
 case "$abi" in
@@ -18,7 +21,9 @@ for f in sus_path sus_mount sus_map try_umount hide_modules; do
     done
 done
 # 官方热安装：装完立即加载+应用，免重启（ksud .ksu_hot_install）
+# shellcheck disable=SC2034
 MODULE_HOT_INSTALL_REQUEST=true
+# shellcheck disable=SC2034
 MODULE_HOT_RUN_SCRIPT="$MODDIR/hot-install.sh"
 # 安装器解压不保证保留执行位，显式归一并提权（参照 allinone）
 set_perm_recursive "$MODDIR" 0 0 0755 0644

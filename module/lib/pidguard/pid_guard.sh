@@ -53,11 +53,27 @@ pg_load() {
 
 pg_apply() {
     if ! pg_conf_validate; then
-        # 校验失败也要留档（诊断 conf 污染）
+        # 校验失败留档；enabled 行非法时自愈重写为 0（保留其他字段）
         {
             printf 'result=invalid_conf\n'
             cat "$STATE/pg_errors" 2>/dev/null
         } >"$STATE/pid_guard.status"
+        _pg_e=$(pg_conf_get enabled "")
+        case "$_pg_e" in
+        ''|*[!0-9]*)
+            if grep -qE '^enabled=' "$PG_CONF" 2>/dev/null; then
+                sed 's/^enabled=.*/enabled=0/' "$PG_CONF" >"$PG_CONF.tmp" \
+                    && mv "$PG_CONF.tmp" "$PG_CONF"
+            else
+                printf 'enabled=0\n' >>"$PG_CONF"
+            fi
+            {
+                printf 'result=recovered\n'
+                printf 'note=enabled reset to 0, re-enable after fixing config\n'
+            } >"$STATE/pid_guard.status"
+            return 0
+            ;;
+        esac
         return 2
     fi
     if [ "$(pg_conf_get enabled 0)" != 1 ]; then

@@ -22,7 +22,6 @@ sm_init "$MODDIR"
 . "$SM_LIB/web/rollback.sh"
 
 # 七域文件固定顺序（bundle 协议）：config.ini sus_path sus_mount sus_map try_umount hide_modules pid_guard
-WB_FILES="config.ini:sus_path.txt:sus_mount.txt:sus_map.txt:try_umount.txt:hide_modules.txt:pid_guard.conf"
 
 cmd_status() {
     cfg_file "$CONFIG/config.ini"

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # 内核接口：ksu_susfs CLI → /proc 节点 双通道；IF_FAKE_ROOT 支持测试沙盒。
 # shellcheck shell=sh
+# IF_LAST_ERR 供调用方（lib/rules、log_errno）读取，跨文件契约
+# shellcheck disable=SC2034
 IF_LAST_ERR=
 IF_FAKE_ROOT=${IF_FAKE_ROOT:-}
 IF_BIN_OVERRIDE=${IF_BIN_OVERRIDE:-}
@@ -36,6 +38,7 @@ if_cli() {
     _ic_bin=$(if_bin)
     [ -n "$_ic_bin" ] || { IF_LAST_ERR="no ksu_susfs binary"; return 127; }
     _ic_out=$("$_ic_bin" "$@" 2>&1); _ic_rc=$?
+    # shellcheck disable=SC2034
     IF_LAST_ERR=$_ic_out
     return $_ic_rc
 }

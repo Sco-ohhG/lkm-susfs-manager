@@ -29,7 +29,12 @@ assert_ok "$(pg_apply; echo $?)" "disabled -> clean no-op"
 # 校验失败必须写 status（回归：设备上 conf 被污染时 status 不存在无法诊断）
 printf 'enabled=garbage\n' >"$T/config/pid_guard.conf"
 rm -f "$T/state/pid_guard.status"
-pg_apply >/dev/null 2>&1 || true
-assert_file "$T/state/pid_guard.status"
-assert_contains "$(cat "$T/state/pid_guard.status")" "result=invalid_conf" "invalid conf writes status"
+# 自愈：enabled 行非法时当场重写为 0 并留档 recovered
+pg_apply >/dev/null 2>&1; rc=$?
+assert_ok "$rc" "apply recovers in place"
+assert_contains "$(cat "$T/state/pid_guard.status")" "result=recovered" "recovery recorded"
+assert_contains "$(grep -E '^enabled=' "$T/config/pid_guard.conf")" "enabled=0" "enabled rewritten to 0"
+# 恢复后再跑一次：enabled=0 走 disabled 分支，清 status 属正常语义
+pg_apply >/dev/null 2>&1
+assert_ok "$(pg_apply; echo $?)" "clean run after recovery"
 rm -rf "$T"; finish

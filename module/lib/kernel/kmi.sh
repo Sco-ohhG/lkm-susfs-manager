@@ -26,7 +26,7 @@ kmi_select() {
     _ks_ver=$(printf '%s' "$_ks_rel" | cut -d- -f1)
     _ks_mm=$(printf '%s' "$_ks_ver" | cut -d. -f1,2)
     # force_kmi：白名单 + 必须在打包清单内（防路径穿越）
-    case "$FORCE_KMI" in *[!A-Za-z0-9._-]*|'') ;; *) if [ -f $(kmi_ko_of "$FORCE_KMI") ]; then printf '%s' "$FORCE_KMI"; return 0; fi ;; esac
+    case "$FORCE_KMI" in *[!A-Za-z0-9._-]*|'') ;; *) if [ -f "$(kmi_ko_of "$FORCE_KMI")" ]; then printf '%s' "$FORCE_KMI"; return 0; fi ;; esac
     for _ks_c in $(kmi_list); do
         case "$_ks_c" in
         "$_ks_android"-*)

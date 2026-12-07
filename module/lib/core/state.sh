@@ -44,7 +44,11 @@ st_ledger_compact() {
     _slc_f=$(st_ledger_file "$1")
     [ -f "$_slc_f" ] || return 0
     _slc_b=$(st_boot_id)
-    grep "^$_slc_b " "$_slc_f" 2>/dev/null >"$_slc_f.tmp" && mv "$_slc_f.tmp" "$_slc_f" || rm -f "$_slc_f"
+    if grep "^$_slc_b " "$_slc_f" 2>/dev/null >"$_slc_f.tmp"; then
+        mv "$_slc_f.tmp" "$_slc_f"
+    else
+        rm -f "$_slc_f"
+    fi
 }
 
 bg_mark() { st_boot_id >"$STATE/boot_guard.pending" 2>/dev/null; }

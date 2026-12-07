@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6",
-  "versionCode": 106,
-  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.6/susfs_manager-v1.0.6.zip",
-  "changelog": "修复 pid_guard 报 enabled must be int：KEY=VALUE 解析改用 grep+cut 原语，规避设备端 toybox sed 对 BRE 组量词的兼容问题（cfg_get/pg_conf_get 全部覆盖）"
+  "version": "1.0.7",
+  "versionCode": 107,
+  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.7/susfs_manager-v1.0.7.zip",
+  "changelog": "pid_guard 配置 enabled 行非法时自动重置为 0 并留档（自愈）；shellcheck 全量清零（SC2015/2034/2046/2086/1125/1126），CI lint 恢复绿"
 }
