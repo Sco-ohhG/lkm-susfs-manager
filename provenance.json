@@ -1,4 +1,21 @@
 {
-  "source_release": "https://github.com/inforcqb/susfs4ksu-for-lkm/releases/tag/v2.4.0-r7",
-  "files": {}
+  "files": {
+    "bin/ksu_susfs_good": "8b9fa0174ab9bc95910258f935628dfb9b551ae9b5074ba0eb1fa85e06590641",
+    "bin/susfs_insmod": "31ba51ada59345dd7d259ffa19bf76bad602c17a29c29058fe3df3a28702d1cf",
+    "lib/ko/pid_guard/5.10/generic_pid_guard.ko": "cd5d5351014e7f8ba63b8797851f1cc1dfcec899ce4db54630d0d4b3d88c2781",
+    "lib/ko/pid_guard/5.15/generic_pid_guard.ko": "5cc5b69b4298b9f89bb45d18b6cb8528c616198680feef997310033bff27e06e",
+    "lib/ko/pid_guard/6.1/generic_pid_guard.ko": "c36f084d4189a0d846945c38adaaf66ddc1248a2d88a78a4bac3dc8230bc2148",
+    "lib/ko/pid_guard/6.12/generic_pid_guard.ko": "3fb239abc96f12134c3b83e4c1b125460502b123fa1e8a573f887cf3337fc0dd",
+    "lib/ko/pid_guard/6.18/generic_pid_guard.ko": "0973a7578089e0beb389010bf41a8ddaec4fc140d922638f51cafb030b8f6512",
+    "lib/ko/pid_guard/6.6/generic_pid_guard.ko": "5878c01a484b528f18ab432b57f01da46848be9c95a24dcab329b42008608149",
+    "lib/ko/susfs_guard_lkm-android12-5.10.ko": "3c60a65764252a36e5bdc8beac39bb0049c11d88c0d2b52d93ee95184fb5f7c0",
+    "lib/ko/susfs_guard_lkm-android13-5.10.ko": "7e61ed04b847215dbfa8ecaf1b0342de8aa0cdc35e72ecda71071032cdcc5f30",
+    "lib/ko/susfs_guard_lkm-android13-5.15.ko": "365af269d0eef311f15ab54e1239ede9f88c84f313960f086bf9d4de524de879",
+    "lib/ko/susfs_guard_lkm-android14-5.15.ko": "6b43e98b5330b07e33d1bcb683e82f1b3bf3db1ceef8797743c001c0fe6e91f9",
+    "lib/ko/susfs_guard_lkm-android14-6.1.ko": "9c8e49a1fff188fc6b354bf704a019345f70b141e22945765b1f78bb075676d0",
+    "lib/ko/susfs_guard_lkm-android15-6.6.ko": "3975634bde6827745f38127b4d40f9a441753bfa2340ade50911efaa234a5b16",
+    "lib/ko/susfs_guard_lkm-android16-6.12.ko": "929cd44060f0fb84434364060e7f38cb3f62b0e741d11dc5d1a28ebaa53fc9b6",
+    "lib/ko/susfs_guard_lkm-android17-6.18.ko": "22db8b73a2cb933e0203b0725050ada649fc4d4d64e4faacc275df9b1820ed5f"
+  },
+  "source_release": "https://github.com/inforcqb/susfs4ksu-for-lkm/releases/tag/v2.4.0-r7"
 }
