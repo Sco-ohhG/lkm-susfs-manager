@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "versionCode": 102,
-  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.2/susfs_manager-v1.0.2.zip",
-  "changelog": "修复 WebUI 打开报 Java exception：ksu.exec 改为与实战验证一致的回调协议（全局回调名 + options JSON），兼容 Promise 式管理器，新增协议回归测试"
+  "version": "1.0.3",
+  "versionCode": 103,
+  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.3/susfs_manager-v1.0.3.zip",
+  "changelog": "对照 KernelSU 官方源码全面核对：exec 降级链补齐 2 参重载并处理 1 参同步返回；接入官方热安装（装完免重启生效）；协议回归测试纳入套件"
 }

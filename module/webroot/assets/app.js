@@ -31,14 +31,21 @@ function ksuExec(cmd, timeoutSec = 90) {
       if (Number(code) === 0) finish(resolve, String(out ?? ''));
       else finish(reject, new Error(String(err || out || `rc=${code}`)));
     };
+    // 依官方 WebViewInterface.kt 的三个重载逐级降级：
+    //   exec(cmd, options, callbackName) → exec(cmd, callbackName) → exec(cmd)（同步返回 stdout 字符串）
     let r;
     try {
       r = ksu.exec(cmd, '{}', name);
     } catch (_) {
-      // 三参不被该管理器接受：降级单参 Promise 式
-      try { r = ksu.exec(cmd); } catch (e2) {
-        finish(reject, new Error('exec 调用失败：' + ((e2 && e2.message) || e2)));
+      try {
+        r = ksu.exec(cmd, name);   // 2 参重载：回调协议在途
+        if (r !== undefined && r !== null) return;   // 不该有返回值，防御
         return;
+      } catch (_) {
+        try { r = ksu.exec(cmd); } catch (e2) {
+          finish(reject, new Error('exec 调用失败：' + ((e2 && e2.message) || e2)));
+          return;
+        }
       }
     }
     if (r && typeof r.then === 'function') {
@@ -48,6 +55,9 @@ function ksuExec(cmd, timeoutSec = 90) {
           else finish(reject, new Error(String(res.stderr || res.stdout || `rc=${res.errno}`)));
         } else finish(resolve, String(res ?? ''));
       }, (e) => finish(reject, new Error(String((e && e.message) || e))));
+    } else if (r !== undefined && r !== null) {
+      // 单参重载：同步返回 stdout 字符串
+      finish(resolve, String(r));
     }
     // r 为 undefined：回调协议已在途，由 window[name] 收尾
   });

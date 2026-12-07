@@ -18,7 +18,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
 // 回调式：按全局名回调
 {
   const captured = [];
-  const ksu = { exec: (cmd, opts, cbName) => captured.push([cmd, opts, cbName]) };
+  const ksu = { exec: (cmd, opts, cbName) => { captured.push([cmd, opts, cbName]); } };
   const win = {};
   const p = ksuExec.call(null, ksu, win, () => {}, () => {})('echo hi');
   await tick();
@@ -53,13 +53,19 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   const ksu = { exec: async () => ({ errno: 1, stdout: '', stderr: 'fail! ' }) };
   await assert.rejects(ksuExec.call(null, ksu, {}, () => {}, () => {})('x'), /fail!/);
 }
-// 3 参抛异常 → 降级单参 Promise
+// 3 参抛异常 → 降级官方 2 参重载 exec(cmd, callbackFunc)
 {
-  let calls = 0;
-  const ksu = { exec: (a, b, c) => { calls++; if (c !== undefined) throw new TypeError('bad arity'); return Promise.resolve('fallback'); } };
+  const calls = [];
+  const ksu = { exec: (cmd, a, b) => {
+    calls.push([cmd, a, b]);
+    if (b !== undefined) throw new TypeError('bad arity(3)');
+    if (typeof a === 'string') throw new TypeError('bad arity(2)');
+    return Promise.resolve('sync-string');   // 1 参重载：同步返回 stdout
+  } };
   const out = await ksuExec.call(null, ksu, {}, () => {}, () => {})('x');
-  assert.strictEqual(out, 'fallback');
-  assert.strictEqual(calls, 2, '先 3 参后 1 参，各一次');
+  assert.strictEqual(out, 'sync-string', '1 参同步返回直接 resolve');
+  assert.strictEqual(calls.length, 3, '3参→2参→1参 逐级降级');
+  assert.strictEqual(calls[1][1].length > 0 && typeof calls[1][1] === 'string', true, '2 参走全局回调名');
 }
 // 无 ksu
 {

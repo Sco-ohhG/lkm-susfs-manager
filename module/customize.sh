@@ -17,6 +17,9 @@ for f in sus_path sus_mount sus_map try_umount hide_modules; do
         fi
     done
 done
+# 官方热安装：装完立即加载+应用，免重启（ksud .ksu_hot_install）
+MODULE_HOT_INSTALL_REQUEST=true
+MODULE_HOT_RUN_SCRIPT="$MODDIR/hot-install.sh"
 # 备份旧版 WebUI，供运行期自动回滚（rollback.sh）
 if [ -d "$MODDIR/webroot" ] && [ ! -d "$MODDIR/webroot.prev" ]; then
     cp -a "$MODDIR/webroot" "$MODDIR/webroot.prev"
