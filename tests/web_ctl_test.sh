@@ -1,0 +1,21 @@
+#!/bin/sh
+# shellcheck shell=sh disable=SC1091
+. "$(dirname "$0")/harness.sh"
+. "$ROOT/module/lib/core/env.sh"; . "$ROOT/module/lib/core/log.sh"
+T=$(mktemp -d); sm_init "$T"
+mkdir -p "$T/config" "$T/procroot/proc" "$T/lib/ko"
+touch "$T/lib/ko/susfs_guard_lkm-android15-6.6.ko"
+touch "$T/procroot/proc/susfs_path" "$T/procroot/proc/susfs_hide_modules"
+printf 'auto_load=1\n' >"$T/config/config.ini"
+printf '/data/adb/x\n' >"$T/config/sus_path.txt"
+export MODDIR="$T" SM_LIB="$ROOT/module/lib"
+export IF_FAKE_ROOT="$T/procroot" IF_BIN_OVERRIDE=""
+printf '6.6.75-android15-8' >"$T/rel"; export KMI_RELEASE_FILE="$T/rel"
+sh "$ROOT/module/lib/web/ctl.sh" status >"$T/st"
+assert_contains "$(cat "$T/st")" "kmi=android15-6.6" "status reports kmi"
+assert_contains "$(cat "$T/st")" "sus_path_local=1" "local rule count"
+sh "$ROOT/module/lib/web/ctl.sh" get_bundle >"$T/b1"
+sh "$ROOT/module/lib/web/ctl.sh" set_bundle "$(cat "$T/b1")"
+sh "$ROOT/module/lib/web/ctl.sh" get_bundle >"$T/b2"
+assert_eq "$(cat "$T/b1")" "$(cat "$T/b2")" "bundle roundtrip stable"
+rm -rf "$T"; finish
