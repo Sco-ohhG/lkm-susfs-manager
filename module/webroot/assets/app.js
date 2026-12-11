@@ -73,17 +73,37 @@ function toast(msg, bad) {
 }
 const $ = (id) => document.getElementById(id);
 
+let _rendering = false;
 async function renderStatus() {
+  if (_rendering) return;
+  _rendering = true;
   try {
     const out = await ctl('status');
-    $('status-out').textContent = out;
     const kv = Object.fromEntries(out.trim().split('\n').map((l) => l.split('=')));
+    const nice = {
+      kmi: '内核 KMI', lkm_kind: 'LKM 来源', bin: 'ksu_susfs', bin_ok: 'CLI 可用',
+      proc_ready: '内核接口', sus_path_local: '本地规则数', sus_path_kernel: '内核生效数',
+      apply_fails: '应用失败数', boot_guard: '开机守卫', pid_guard_: 'PID Guard', timing_safe: '低延迟档位',
+    };
+    const kindZh = { lkm: '独立内核模块', builtin: '内核内置', none: '未加载' };
+    const guardZh = { pending: '上次启动未完成', clear: '正常' };
+    let html = Object.entries(kv).map(([k, v]) => {
+      const label = Object.keys(nice).find((p) => k.startsWith(p));
+      let val = v;
+      if (k === 'lkm_kind') val = kindZh[v] || v;
+      if (k === 'boot_guard') val = guardZh[v] || v;
+      if (k === 'pid_guard_result') val = { recovered: '已自动重置（正常）', loaded: '运行中', failed: '加载失败', ko_missing: '缺少内核模块' }[v] || v;
+      if (k === 'bin_ok' || k === 'proc_ready') val = v === '1' ? '✓' : '✗';
+      return `<div class="kv"><span class="k">${label || k}</span><span class="v">${val}</span></div>`;
+    }).join('');
+    $('status-out').innerHTML = html;
     const warn = $('status-warn');
-    if (kv.sus_path_local !== kv.sus_path_kernel) {
-      warn.textContent = `注意：本地 sus_path 规则 ${kv.sus_path_local} 条，内核生效 ${kv.sus_path_kernel} 条，不一致`;
+    if (Number(kv.sus_path_local) !== Number(kv.sus_path_kernel)) {
+      warn.textContent = `注意：本地 ${kv.sus_path_local} 条 / 内核生效 ${kv.sus_path_kernel} 条，低延迟剪枝或旧规则残留所致，点"保存并应用"同步`;
       warn.hidden = false;
     } else warn.hidden = true;
   } catch (e) { $('status-out').textContent = `错误：${e.message}`; }
+  finally { _rendering = false; }
 }
 
 async function loadEditors() {

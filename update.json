@@ -1,6 +1,6 @@
 {
-  "version": "1.0.9",
-  "versionCode": 109,
-  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.9/susfs_manager-v1.0.9.zip",
-  "changelog": "低延迟模式新增严格档 timing_safe=2（仅隐藏 /data/adb，其余域全剪），针对游戏内侧信道检测器（时延比值 1.67 级别误报）；doctor 输出增加 timing_safe 档位"
+  "version": "1.1.0",
+  "versionCode": 110,
+  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.1.0/susfs_manager-v1.1.0.zip",
+  "changelog": "修复：删空规则配置后旧内核规则残留（sus_path_local=0/kernel=12）——空条目域现在自动按账本收回本模块下发的历史规则；WebUI 状态页结构化重排并增加 pid_guard recovered 友好显示"
 }

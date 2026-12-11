@@ -64,11 +64,15 @@ _apply_domain() {
     _ad_f=$CONFIG/$1.txt
     [ -f "$_ad_f" ] || return 0
     _ad_entries=$(grep -v '^#' "$_ad_f" 2>/dev/null | grep -v '^[[:space:]]*$' | tr -d '\r')
-    [ -n "$_ad_entries" ] || return 0
     # 低延迟模式：压剪规则集（config.ini timing_safe=0 关闭）
     # shellcheck disable=SC2086
     _ad_entries=$(timing_prune "$1" $_ad_entries)
-    [ -n "$_ad_entries" ] || return 0
+    if [ -z "$_ad_entries" ]; then
+        # 剪枝/清空后无条目：收回本模块之前下发的内核规则（账本只记自己下的）
+        re_clear_owned "$1"
+        printf '[%s] CLEARED（旧规则已收回）\n' "$1"
+        return 0
+    fi
     # 按空白分词喂引擎，set -f 已禁 glob
     # shellcheck disable=SC2086
     _ad_res=$(re_apply "$1" $_ad_entries)

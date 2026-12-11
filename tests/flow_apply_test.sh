@@ -33,6 +33,14 @@ printf '/*\n' >"$T/config/glob.txt" 2>/dev/null || true
 out=$(sh "$ROOT/module/apply.sh" 2>&1 || true)
 assert_contains "$out" "OK: apply 完成" "apply completes with glob entry present"
 rm -f "$T/config/glob.txt"
+# 回归：本地删光配置后，旧下发规则必须收回（sus_path_kernel 回落，用户实机场景）
+printf '/data/local/tmp/bin\n' >"$T/config/sus_path.txt"
+TIMING_SAFE=1 sh "$ROOT/module/apply.sh" >/dev/null 2>&1 || true
+n_before=$(grep -c . "$T/procroot/proc/susfs_path")
+: >"$T/config/sus_path.txt"
+TIMING_SAFE=2 sh "$ROOT/module/apply.sh" >/dev/null 2>&1 || true
+n_after=$(grep -c . "$T/procroot/proc/susfs_path")
+[ "$n_after" -lt "$n_before" ] && assert_ok 0 "old rules reclaimed ($n_before->$n_after)" || assert_ok 1 "old rules reclaimed ($n_before->$n_after)"
 # 全成功场景
 rm "$T/config/sus_mount.txt"
 sh "$ROOT/module/apply.sh" >"$T/out2" 2>&1; rc=$?
