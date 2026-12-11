@@ -6,7 +6,7 @@ T=$(mktemp -d); sm_init "$T"
 mkdir -p "$T/config" "$T/procroot/proc" "$T/bin" "$T/state"
 touch "$T/procroot/proc/susfs_path" "$T/procroot/proc/susfs_hide_modules" "$T/procroot/proc/susfs_hide_mounts"
 chmod 000 "$T/procroot/proc/susfs_hide_mounts"   # 模拟 sus_mount 通道不可用
-printf 'auto_load=1\nhide_sus_mnts=1\n' >"$T/config/config.ini"
+printf 'auto_load=1\nhide_sus_mnts=1\ntiming_safe=0\n' >"$T/config/config.ini"
 printf '/data/adb/testmod\n' >"$T/config/sus_path.txt"
 printf 'kernelsu\n' >"$T/config/hide_modules.txt"
 printf '/data/mnt\n' >"$T/config/sus_mount.txt"

@@ -15,3 +15,5 @@ spoof_uname_version=
 watchdog_minutes=0
 # 强制指定 KMI（留空自动）
 force_kmi=
+# 低延迟模式（抗时延侧信道）：0=全量下发；1=均衡（默认，保 su/magisk 目标）；2=严格（仅 /data/adb，游戏检测器仍误报时用）
+timing_safe=1

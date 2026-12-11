@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
-  "versionCode": 107,
-  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.7/susfs_manager-v1.0.7.zip",
-  "changelog": "pid_guard 配置 enabled 行非法时自动重置为 0 并留档（自愈）；shellcheck 全量清零（SC2015/2034/2046/2086/1125/1126），CI lint 恢复绿"
+  "version": "1.0.9",
+  "versionCode": 109,
+  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.0.9/susfs_manager-v1.0.9.zip",
+  "changelog": "低延迟模式新增严格档 timing_safe=2（仅隐藏 /data/adb，其余域全剪），针对游戏内侧信道检测器（时延比值 1.67 级别误报）；doctor 输出增加 timing_safe 档位"
 }

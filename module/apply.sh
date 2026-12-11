@@ -18,6 +18,7 @@ sm_init "$MODDIR"
 . "$SM_LIB/rules/try_umount.sh"
 . "$SM_LIB/rules/hide_modules.sh"
 . "$SM_LIB/rules/presets.sh"
+. "$SM_LIB/rules/timing.sh"
 . "$SM_LIB/spoof/avc.sh"
 . "$SM_LIB/spoof/uname_cmdline.sh"
 . "$SM_LIB/pidguard/pid_guard.sh"
@@ -30,6 +31,11 @@ sm_busy_wait || { echo "[!] apply 忙，跳过"; exit 3; }
 
 cfg_file "$CONFIG/config.ini"
 cfg_validate || log_line "$APPLY_LOG" "config 校验失败（见 state/cfg_errors），沿用合法键"
+
+# 低延迟模式开关（timing_safe=0 关闭剪枝）
+TIMING_SAFE=$(cfg_get timing_safe 1)
+case "$TIMING_SAFE" in ''|*[!0-9]*) TIMING_SAFE=1 ;; esac
+export TIMING_SAFE
 
 # LKM 未就绪时自动加载（手动 apply 场景）
 if ! if_ready && [ "${AUTOLOAD:-0}" != 1 ]; then
@@ -58,6 +64,10 @@ _apply_domain() {
     _ad_f=$CONFIG/$1.txt
     [ -f "$_ad_f" ] || return 0
     _ad_entries=$(grep -v '^#' "$_ad_f" 2>/dev/null | grep -v '^[[:space:]]*$' | tr -d '\r')
+    [ -n "$_ad_entries" ] || return 0
+    # 低延迟模式：压剪规则集（config.ini timing_safe=0 关闭）
+    # shellcheck disable=SC2086
+    _ad_entries=$(timing_prune "$1" $_ad_entries)
     [ -n "$_ad_entries" ] || return 0
     # 按空白分词喂引擎，set -f 已禁 glob
     # shellcheck disable=SC2086

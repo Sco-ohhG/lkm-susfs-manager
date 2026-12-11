@@ -88,6 +88,7 @@ cmd_doctor() {
     printf 'kmi_release=%s\n' "$(kmi_real_release)"
     printf 'kmi_selected=%s\n' "$(kmi_select 2>/dev/null)"
     printf 'caps=%s\n' "$(if_caps)"
+    printf 'timing_safe=%s\n' "$(cfg_get timing_safe 1)"
 }
 
 case "$1" in
