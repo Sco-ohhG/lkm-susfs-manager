@@ -103,6 +103,10 @@ preset_paths) presets_paths ;;
 resume_autoload) rm -f "$STATE/boot_guard.pause"; st_counter fails reset ;;
 reset_defaults) [ -f "$CONFIG/config.ini.default" ] && cp "$CONFIG/config.ini.default" "$CONFIG/config.ini" ;;
 logs) case "$2" in apply) tail -n "${3:-50}" "$STATE/apply.log" 2>/dev/null ;; load) tail -n "${3:-50}" "$MODDIR/load.log" 2>/dev/null ;; esac ;;
+purge_rules)
+    # 清空五域内核规则表（整表，含其它来源的历史规则）
+    re_clear_all sus_path; re_clear_all sus_mount; re_clear_all sus_map; re_clear_all try_umount; re_clear_all hide_modules
+    printf 'PURGED\n' ;;
 pid_guard_status) cat "$STATE/pid_guard.status" 2>/dev/null ;;
 rb_ok) rb_track_ok ;;
 *) echo "unknown cmd: $1"; exit 2 ;;

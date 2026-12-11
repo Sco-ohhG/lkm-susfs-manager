@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "versionCode": 110,
-  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.1.0/susfs_manager-v1.1.0.zip",
-  "changelog": "修复：删空规则配置后旧内核规则残留（sus_path_local=0/kernel=12）——空条目域现在自动按账本收回本模块下发的历史规则；WebUI 状态页结构化重排并增加 pid_guard recovered 友好显示"
+  "version": "1.1.1",
+  "versionCode": 111,
+  "zipUrl": "https://github.com/Sco-ohhG/lkm-susfs-manager/releases/download/v1.1.1/susfs_manager-v1.1.1.zip",
+  "changelog": "WebUI 规则页新增\"清空内核规则表\"按钮（purge_rules）：一键清空五域内核规则表（含非本模块来源的历史规则），用于清理升级/换工具后的规则残留"
 }

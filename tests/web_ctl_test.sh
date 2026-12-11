@@ -27,6 +27,12 @@ assert_contains "$(cat "$T/config/config.ini")" "auto_load=1" "config.ini writte
 assert_contains "$(cat "$T/config/sus_path.txt")" "/data/adb/x" "sus_path written back"
 sh "$ROOT/module/lib/web/ctl.sh" get_bundle >"$T/b2"
 assert_eq "$(cat "$T/b1")" "$(cat "$T/b2")" "bundle roundtrip stable"
+# purge_rules：全表清空
+mkdir -p "$T/procroot/proc"
+for f in susfs_path susfs_hide_modules susfs_map susfs_hide_mounts susfs_try_umount; do printf 'path=/x\nadd /y\n' >"$T/procroot/proc/$f" 2>/dev/null; done
+out=$(sh "$ROOT/module/lib/web/ctl.sh" purge_rules)
+assert_contains "$out" "PURGED" "purge runs"
+assert_eq "$(grep -c '^path=' "$T/procroot/proc/susfs_path")" "0" "sus_path table emptied"
 rc=0; sh "$ROOT/module/lib/web/ctl.sh" set_bundle "AAAA|BBBB" >/dev/null 2>&1 || rc=$?
 assert_eq "$rc" "2" "wrong segment count rejected"
 rm -rf "$T"; finish

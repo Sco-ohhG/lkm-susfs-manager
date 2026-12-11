@@ -170,6 +170,11 @@ $('btn-save').addEventListener('click', saveBundle);
 $('btn-spoof-save').addEventListener('click', saveBundle);
 $('btn-doctor').addEventListener('click', () => ctl('doctor').then((o) => { $('log-out').textContent = o; }));
 document.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => showLog(b.dataset.log)));
+$('btn-purge').addEventListener('click', async () => {
+  if (!confirm('将清空内核中全部五域规则（含其它来源的历史规则），确认？')) return;
+  try { await ctl('purge_rules'); await ctl('apply'); toast('内核规则已清空并重新应用'); renderStatus(); }
+  catch (e) { toast(`失败：${e.message}`, true); }
+});
 $('btn-preset').addEventListener('click', async () => {
   const sel = $('preset-sel');
   if (!sel.value) return;
